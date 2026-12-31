@@ -2,160 +2,66 @@
 
 import BookingEmbed from '@/components/BookingEmbed';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import Wordmark from './Wordmark';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+const navigation = [
+  { href: '/what-we-treat', label: 'What We Treat' },
+  { href: '/services', label: 'Clinic Service' },
+  { href: '/about', label: 'Meet Dr. Lau' },
+  { href: '/fee', label: 'Fees & Insurance' },
+  { href: '/contact', label: 'Contact' },
+];
 
 export default function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButton.current?.focus();
+      }
     };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const closeOutside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside);
+    };
+  }, [menuOpen]);
 
   return (
     <>
-      {/* Skip to main content link for accessibility */}
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:bg-primary-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
-      >
-        Skip to main content
-      </a>
-
-      <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white shadow-sm'
-          : 'bg-white/80 backdrop-blur-sm'
-      }`}>
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16 lg:h-20">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/images/logo.png" alt="Atlas Integrative Clinic" className="h-10 w-auto" />
-            <span className="font-semibold text-lg text-neutral-900">
-              Atlas Integrative Clinic
-            </span>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8">
-            <Link href="/" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              Home
-            </Link>
-            <Link href="/services" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              Clinical Services
-            </Link>
-            <Link href="/what-we-treat" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              What We Treat
-            </Link>
-            <Link href="/fee" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              Fee
-            </Link>
-            <Link href="/is-your-acupuncturist-board-certified" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              Resources
-            </Link>
-            <Link href="/contact" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              Contact
-            </Link>
-            <Link href="/about" className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors">
-              About
-            </Link>
-          </div>
-
-          {/* CTA Buttons */}
-          <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="tel:7174905991"
-              className="text-sm font-medium text-neutral-600 hover:text-primary-600 transition-colors"
-            >
-              (717) 490-5991
-            </Link>
+      <a href="#main-content" className="clinic-skip">Skip to main content</a>
+      <header className="clinic-header" ref={header}>
+        <div className="clinic-container clinic-header-row">
+          <Wordmark onClick={() => setMenuOpen(false)} />
+          <nav className="clinic-desktop-nav" aria-label="Main navigation">
+            {navigation.map(({ href, label }) => (
+              <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? 'page' : undefined}>{label}</Link>
+            ))}
+          </nav>
+          <div className="clinic-header-actions">
             <BookingEmbed />
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            className="lg:hidden p-2 -mr-2 text-neutral-600"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileMenuOpen}
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-        </div>
-
-        {/* Mobile Menu */}
-        <div className={`lg:hidden transition-all duration-300 overflow-hidden ${
-          mobileMenuOpen ? 'max-h-96 pb-6' : 'max-h-0'
-        }`}>
-          <div className="pt-4 space-y-1 border-t border-neutral-100">
-            <Link
-              href="/"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
-              href="/services"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Clinical Services
-            </Link>
-            <Link
-              href="/what-we-treat"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              What We Treat
-            </Link>
-            <Link
-              href="/fee"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Fee
-            </Link>
-            <Link
-              href="/is-your-acupuncturist-board-certified"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Resources
-            </Link>
-            <Link
-              href="/contact"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Contact
-            </Link>
-            <Link
-              href="/about"
-              className="block px-3 py-2 text-neutral-600 hover:text-primary-600 hover:bg-neutral-50 rounded-lg transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              About
-            </Link>
-            <div className="pt-4">
-              <BookingEmbed />
-            </div>
+            <button ref={menuButton} type="button" className="clinic-menu-toggle" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} aria-controls="clinic-mobile-nav" onClick={() => setMenuOpen(!menuOpen)}>
+              <span className="clinic-menu-label">{menuOpen ? 'Close' : 'Menu'}</span><span aria-hidden="true">{menuOpen ? '×' : '☰'}</span>
+            </button>
           </div>
         </div>
-      </nav>
-    </header>
+        <nav id="clinic-mobile-nav" className="clinic-mobile-nav" aria-label="Mobile navigation" hidden={!menuOpen}>
+          {navigation.map(({ href, label }) => <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{label}<span aria-hidden="true">↗</span></Link>)}
+          <a href="tel:+17174905991">(717) 490-5991</a>
+        </nav>
+      </header>
     </>
   );
 }
