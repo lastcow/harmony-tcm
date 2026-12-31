@@ -17,7 +17,7 @@ export default function Button({
   className = '',
   onClick
 }: ButtonProps) {
-  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-[5px] transition-all duration-200';
 
   const sizes = {
     sm: 'px-4 py-2 text-sm',
